@@ -2,10 +2,12 @@ package com.flexpool.core.executor;
 
 import com.flexpool.core.config.ThreadPoolExecutorProperties;
 import com.flexpool.core.enums.RejectedPolicyTypeEnum;
+import com.flexpool.core.executor.support.ResizableCapacityLinkedBlockingQueue;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
@@ -63,7 +65,7 @@ public class FlexPoolRefresher {
             ThreadPoolExecutorProperties current = holder.getExecutorProperties();
             ThreadPoolExecutor executor = holder.getExecutor();
             // 3: 无实质性变化直接幂等跳过
-            if (!hasDifference(current, updated)) {
+            if (!hasDifference(current, updated, executor)) {
                 return false;
             }
             // 4: 将差异参数安全应用到运行中线程池
@@ -72,10 +74,11 @@ public class FlexPoolRefresher {
             ThreadPoolExecutorProperties merged = mergeProperties(current, updated);
             holder.setExecutorProperties(merged);
             // 6: 打印 “旧值 -> 新值” 审计日志
-            log.info("Refreshed thread pool [{}]: core {}->{}, max {}->{}, keepAlive {}->{}, allowCoreTimeout {}->{}, rejected {}->{}",
+            log.info("Refreshed thread pool [{}]: core {}->{}, max {}->{}, queueCapacity {}->{}, keepAlive {}->{}, allowCoreTimeout {}->{}, rejected {}->{}",
                     threadPoolId,
                     current.getCorePoolSize(), merged.getCorePoolSize(),
                     current.getMaximumPoolSize(), merged.getMaximumPoolSize(),
+                    current.getQueueCapacity(), merged.getQueueCapacity(),
                     current.getKeepAliveTime(), merged.getKeepAliveTime(),
                     current.getAllowCoreThreadTimeOut(), merged.getAllowCoreThreadTimeOut(),
                     current.getRejectedHandler(), merged.getRejectedHandler());
@@ -88,12 +91,25 @@ public class FlexPoolRefresher {
     /**
      * 对比新旧配置是否存在实质性差异（忽略 updated 中为 null 的字段）。
      */
-    private boolean hasDifference(ThreadPoolExecutorProperties current, ThreadPoolExecutorProperties updated) {
+    private boolean hasDifference(ThreadPoolExecutorProperties current,
+                                  ThreadPoolExecutorProperties updated,
+                                  ThreadPoolExecutor executor) {
         return isChanged(current.getCorePoolSize(), updated.getCorePoolSize())
                 || isChanged(current.getMaximumPoolSize(), updated.getMaximumPoolSize())
                 || isChanged(current.getKeepAliveTime(), updated.getKeepAliveTime())
                 || isChanged(current.getAllowCoreThreadTimeOut(), updated.getAllowCoreThreadTimeOut())
-                || isChanged(current.getRejectedHandler(), updated.getRejectedHandler());
+                || isChanged(current.getRejectedHandler(), updated.getRejectedHandler())
+                || isQueueCapacityChanged(current, updated, executor);
+    }
+
+    private boolean isQueueCapacityChanged(ThreadPoolExecutorProperties current,
+                                           ThreadPoolExecutorProperties updated,
+                                           ThreadPoolExecutor executor) {
+        Integer newCapacity = updated.getQueueCapacity();
+        BlockingQueue<Runnable> queue = executor.getQueue();
+        return newCapacity != null
+                && !Objects.equals(current.getQueueCapacity(), newCapacity)
+                && queue instanceof ResizableCapacityLinkedBlockingQueue<?>;
     }
 
     private <T> boolean isChanged(T before, T after) {
@@ -137,6 +153,13 @@ public class FlexPoolRefresher {
         // 4. 拒绝策略
         if (isChanged(current.getRejectedHandler(), updated.getRejectedHandler())) {
             executor.setRejectedExecutionHandler(RejectedPolicyTypeEnum.createPolicy(updated.getRejectedHandler()));
+        }
+
+        // 5. 队列容量热更新（仅当底层队列是 ResizableCapacityLinkedBlockingQueue 时生效）
+        if (isQueueCapacityChanged(current, updated, executor)) {
+            ResizableCapacityLinkedBlockingQueue<?> resizableQueue =
+                    (ResizableCapacityLinkedBlockingQueue<?>) executor.getQueue();
+            resizableQueue.setCapacity(updated.getQueueCapacity());
         }
     }
 

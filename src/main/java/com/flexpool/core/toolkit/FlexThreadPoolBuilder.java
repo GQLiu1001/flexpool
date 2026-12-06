@@ -1,6 +1,7 @@
 package com.flexpool.core.toolkit;
 
 import com.flexpool.core.executor.FlexThreadPoolExecutor;
+import com.flexpool.core.executor.support.ResizableCapacityLinkedBlockingQueue;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -181,10 +182,12 @@ public class FlexThreadPoolBuilder {
         if (workQueue == null && queueCapacity <= 0) {
             throw new IllegalArgumentException("queueCapacity must be positive");
         }
-        // 2. 准备阻塞队列（没传就给默认的 LinkedBlockingQueue）
+        // 2. 准备阻塞队列（动态线程池默认使用可变容量队列 ResizableCapacityLinkedBlockingQueue，普通池用原生 LinkedBlockingQueue）
         BlockingQueue<Runnable> queue = (workQueue != null)
                 ? workQueue
-                : new LinkedBlockingQueue<>(queueCapacity);
+                : (dynamicPool
+                ? new ResizableCapacityLinkedBlockingQueue<>(queueCapacity)
+                : new LinkedBlockingQueue<>(queueCapacity));
         // 3. 准备 threadFactory（为 null 时，用 AtomicInteger 构造一个带前缀命名的线程工厂
         // 例如优先用 threadFactoryPrefix，其次 threadPoolId，再其次 "flexpool-"）
         ThreadFactory factory = this.threadFactory;
