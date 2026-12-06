@@ -26,7 +26,14 @@ import org.springframework.context.annotation.Bean;
 @ConditionalOnProperty(prefix = "flexpool", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class FlexPoolAutoConfiguration {
 
+    // Spring 加载 FlexPoolAutoConfiguration 时，会扫描里面所有标了 @Bean 的方法；
+    // Spring 自动调用这个方法（并把容器里的 FlexPoolProperties 注入到参数里），然后把返回值登记进 Spring 容器托管；
+    // 发现返回的对象实现了 BeanPostProcessor 接口，Spring 就会自动把它塞进前面说的 List<BeanPostProcessor> 安检员列表里上岗干活。
     @Bean
+    // Spring 必须最早把所有 BeanPostProcessor 造出来；
+    // 如果 @Bean 方法是普通实例方法，Spring 为了调它，就得提前把外层 FlexPoolAutoConfiguration 也实例化了，
+    //  导致外层类错过其他 BeanPostProcessor 的处理（所以 Spring 会弹警告）；
+    // 加上 static 后，Spring 可以直接按类调用这个方法造出安检员，不需要提前实例化外层配置类，这是 Spring 官方推荐的标准写法。
     public static FlexPoolBeanPostProcessor flexPoolBeanPostProcessor(FlexPoolProperties properties) {
         return new FlexPoolBeanPostProcessor(properties);
     }
