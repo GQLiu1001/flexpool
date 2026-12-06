@@ -107,6 +107,8 @@ public class FlexPoolRefresher {
                               ThreadPoolExecutorProperties updated,
                               ThreadPoolExecutor executor) {
         // 1. 先算目标 core / max（未传则保留线程池当前值）并做合法性校验
+        // 扩容（2/4 → 8/16）：先改 core=8 会出现中间态 8/4 炸掉 → 必须 先 max=16，再 core=8；
+        // 缩容（8/16 → 2/4）：先改 max=4 会出现中间态 8/4 炸掉 → 必须 先 core=2，再 max=4。
         int targetCore = updated.getCorePoolSize() != null ? updated.getCorePoolSize() : executor.getCorePoolSize();
         int targetMax = updated.getMaximumPoolSize() != null ? updated.getMaximumPoolSize() : executor.getMaximumPoolSize();
         if (targetCore < 0 || targetMax <= 0 || targetCore > targetMax) {
