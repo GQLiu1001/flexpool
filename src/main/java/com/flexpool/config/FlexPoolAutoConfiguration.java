@@ -1,5 +1,6 @@
 package com.flexpool.config;
 
+import com.flexpool.core.executor.FlexPoolRefresher;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -36,6 +37,11 @@ public class FlexPoolAutoConfiguration {
     // 加上 static 后，Spring 可以直接按类调用这个方法造出安检员，不需要提前实例化外层配置类，这是 Spring 官方推荐的标准写法。
     public static FlexPoolBeanPostProcessor flexPoolBeanPostProcessor(FlexPoolProperties properties) {
         return new FlexPoolBeanPostProcessor(properties);
+    }
+
+    @Bean
+    public FlexPoolRefresher flexPoolRefresher() {
+        return new FlexPoolRefresher();
     }
 
     // 后续还会在这里注册：
