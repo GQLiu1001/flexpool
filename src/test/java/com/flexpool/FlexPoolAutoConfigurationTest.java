@@ -2,24 +2,40 @@ package com.flexpool;
 
 import com.flexpool.config.FlexPoolAutoConfiguration;
 import com.flexpool.config.FlexPoolProperties;
+import com.flexpool.config.annotation.EnableFlexPool;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.annotation.Configuration;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Spring Boot 3 Starter 自动装配验证测试。
- * ApplicationContextRunner 是 Spring Boot 官方专门用来测 Starter 条件装配的轻量容器。
+ * Spring Boot 3 Starter 双重可插拔开关验收测试：
+ * 1. 未标 @EnableFlexPool -> 不装配；
+ * 2. 标了 @EnableFlexPool -> 自动装配并绑定 YAML；
+ * 3. 标了 @EnableFlexPool 但 flexpool.enabled=false -> 不装配。
  */
 class FlexPoolAutoConfigurationTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(FlexPoolAutoConfiguration.class));
 
+    @EnableFlexPool
+    @Configuration(proxyBeanMethods = false)
+    static class EnabledAppConfig {
+    }
+
     @Test
-    void shouldAutoConfigureAndBindPropertiesByDefault() {
+    void shouldSkipAutoConfigurationWithoutEnableAnnotation() {
+        contextRunner.run(context ->
+                assertFalse(context.containsBean(FlexPoolAutoConfiguration.class.getName())));
+    }
+
+    @Test
+    void shouldAutoConfigureAndBindPropertiesWhenEnabled() {
         contextRunner
+                .withUserConfiguration(EnabledAppConfig.class)
                 .withPropertyValues(
                         "flexpool.executors[0].thread-pool-id=order-pool",
                         "flexpool.executors[0].core-pool-size=4",
@@ -38,8 +54,9 @@ class FlexPoolAutoConfigurationTest {
     }
 
     @Test
-    void shouldSkipAutoConfigurationWhenDisabled() {
+    void shouldSkipAutoConfigurationWhenPropertyDisabled() {
         contextRunner
+                .withUserConfiguration(EnabledAppConfig.class)
                 .withPropertyValues("flexpool.enabled=false")
                 .run(context -> assertFalse(context.containsBean(FlexPoolAutoConfiguration.class.getName())));
     }

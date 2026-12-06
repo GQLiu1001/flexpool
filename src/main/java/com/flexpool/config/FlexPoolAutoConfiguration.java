@@ -1,8 +1,10 @@
 package com.flexpool.config;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
 
 /**
  * FlexPool Spring Boot 3 自动装配入口。
@@ -16,14 +18,20 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 // 把 FlexPoolProperties 注册成一个 Spring Bean，并自动把 YAML 里 flexpool.* 的值塞进去
 // 扫描 Starter 包路径 com.flexpool 下的类
 @EnableConfigurationProperties(FlexPoolProperties.class)
+// 只有启动类标注了 @EnableFlexPool（从而导入 Marker Bean），才会触发自动装配
+@ConditionalOnBean(MarkerConfiguration.Marker.class)
 // prefix = "flexpool" + name = "enabled"：合起来定位配置键 flexpool.enabled；
 // havingValue = "true"：配置值必须等于 "true" 才生效；
 // matchIfMissing = true：如果用户 YAML 里压根没写这一行，也算匹配成功（默认开启）。
 @ConditionalOnProperty(prefix = "flexpool", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class FlexPoolAutoConfiguration {
 
-    // 后续第 8 节开始，我们会在这里逐个注册：
-    // - 动态线程池 Bean 后置处理器（BeanPostProcessor）
-    // - 配置热刷新监听器
+    @Bean
+    public static FlexPoolBeanPostProcessor flexPoolBeanPostProcessor(FlexPoolProperties properties) {
+        return new FlexPoolBeanPostProcessor(properties);
+    }
+
+    // 后续还会在这里注册：
+    // - 配置热刷新服务 / 控制台 API
     // - 优雅停机监听器（ContextClosedEvent）
 }
