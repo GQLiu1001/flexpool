@@ -28,18 +28,29 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class FlexPoolAlarmChecker {
 
+    /** 默认告警静默间隔（分钟）：未配置 notify.interval 时生效 */
+    private static final int DEFAULT_ALARM_INTERVAL_MINUTES = 5;
+
     /** 支持多通道告警通知器列表（Spring 自动收集容器内所有 FlexPoolAlarmNotifier Bean） */
     private final List<FlexPoolAlarmNotifier> alarmNotifiers;
+
+    /** 固定时间窗口告警频率限制器，防止告警风暴 */
+    private final AlarmRateLimiter alarmRateLimiter;
 
     /** 记录每个线程池上一次巡检时的累计拒绝次数，用于增量对比触发 REJECT 告警 */
     private final Map<String, Long> lastRejectCountMap = new ConcurrentHashMap<>();
 
     public FlexPoolAlarmChecker(FlexPoolAlarmNotifier alarmNotifier) {
-        this(alarmNotifier == null ? List.of() : List.of(alarmNotifier));
+        this(alarmNotifier == null ? List.of() : List.of(alarmNotifier), new AlarmRateLimiter());
     }
 
     public FlexPoolAlarmChecker(List<FlexPoolAlarmNotifier> alarmNotifiers) {
+        this(alarmNotifiers, new AlarmRateLimiter());
+    }
+
+    public FlexPoolAlarmChecker(List<FlexPoolAlarmNotifier> alarmNotifiers, AlarmRateLimiter alarmRateLimiter) {
         this.alarmNotifiers = alarmNotifiers == null ? List.of() : List.copyOf(alarmNotifiers);
+        this.alarmRateLimiter = alarmRateLimiter == null ? new AlarmRateLimiter() : alarmRateLimiter;
     }
 
     // 单线程定时任务线程池，专门负责每隔 5 秒在后台跑一次 checkAlarm()
@@ -154,9 +165,15 @@ public class FlexPoolAlarmChecker {
     }
 
     /**
-     * 组装完整运行时快照并通过 FlexPoolAlarmNotifier 发送告警。
+     * 先过时间窗口频率限流，放行后再采集带锁运行时快照并广播给所有通知通道。
      */
     private void sendAlarmMessage(String alarmType, int currentRate, int threshold, ThreadPoolExecutorHolder holder) {
+        int intervalMinutes = resolveAlarmIntervalMinutes(holder);
+        // 限流拦截前置：被抑制时直接返回，避免无意义地调用带 mainLock 锁的线程池统计 API
+        if (!alarmRateLimiter.allowAlarm(holder.getThreadPoolId(), alarmType, intervalMinutes)) {
+            return;
+        }
+
         ThreadPoolExecutor executor = holder.getExecutor();
         BlockingQueue<Runnable> queue = executor.getQueue();
         int workQueueSize = queue.size();
@@ -193,5 +210,13 @@ public class FlexPoolAlarmChecker {
                 log.error("Failed to send FlexPool alarm via notifier [{}]", notifier.getClass().getSimpleName(), t);
             }
         }
+    }
+
+    private int resolveAlarmIntervalMinutes(ThreadPoolExecutorHolder holder) {
+        ThreadPoolExecutorProperties.NotifyConfig notify = holder.getExecutorProperties().getNotify();
+        if (notify != null && notify.getInterval() != null) {
+            return notify.getInterval();
+        }
+        return DEFAULT_ALARM_INTERVAL_MINUTES;
     }
 }

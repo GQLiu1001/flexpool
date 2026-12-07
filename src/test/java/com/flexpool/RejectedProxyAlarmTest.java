@@ -84,13 +84,14 @@ class RejectedProxyAlarmTest {
                 .rejectedHandler(new ThreadPoolExecutor.AbortPolicy())
                 .build();
 
-        // 把活跃度与队列阈值设高，专注验证 REJECT 告警
+        // 把活跃度与队列阈值设高，专注验证 REJECT 告警；同时将静默间隔设为 0 以便在毫秒级单测中连续验证两次拒绝增量
         ThreadPoolExecutorProperties props = ThreadPoolExecutorProperties.builder()
                 .threadPoolId("reject-alarm-pool")
                 .corePoolSize(1)
                 .maximumPoolSize(1)
                 .queueCapacity(1)
                 .rejectedHandler("AbortPolicy")
+                .notify(new ThreadPoolExecutorProperties.NotifyConfig(null, 0))
                 .alarm(new ThreadPoolExecutorProperties.AlarmConfig(true, 101, 101))
                 .build();
         FlexPoolRegistry.putHolder("reject-alarm-pool", pool, props);
