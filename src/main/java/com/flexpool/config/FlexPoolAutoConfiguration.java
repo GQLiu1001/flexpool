@@ -1,10 +1,16 @@
 package com.flexpool.config;
 
+import com.flexpool.core.alarm.FlexPoolAlarmChecker;
+import com.flexpool.core.alarm.FlexPoolAlarmNotifier;
+import com.flexpool.core.alarm.LogFlexPoolAlarmNotifier;
 import com.flexpool.core.executor.FlexPoolRefresher;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+
+import java.util.List;
 
 /**
  * FlexPool Spring Boot 3 自动装配入口。
@@ -39,7 +45,22 @@ public class FlexPoolAutoConfiguration {
         return new FlexPoolRefresher();
     }
 
+    @Bean
+    // ConditionalOnMissingBean 容器里还没有这个类型的 Bean 时，才创建一个
+    @ConditionalOnMissingBean
+    // 兜底 由 springboot 提醒
+    public FlexPoolAlarmNotifier flexPoolAlarmNotifier() {
+        return new LogFlexPoolAlarmNotifier();
+    }
+
+    // Spring 托管 Bean 生命周期 在 initMethod 时候调用 start 方法 destroyMethod 调用 stop 方法
+    // 可配置多个不同的 notifier
+    @Bean(initMethod = "start", destroyMethod = "stop")
+    public FlexPoolAlarmChecker flexPoolAlarmChecker(List<FlexPoolAlarmNotifier> alarmNotifiers) {
+        return new FlexPoolAlarmChecker(alarmNotifiers);
+    }
+
     // 后续还会在这里注册：
-    // - 配置热刷新服务 / 控制台 API
     // - 优雅停机监听器（ContextClosedEvent）
+    // - 本地控制台 API
 }
