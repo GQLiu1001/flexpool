@@ -1,9 +1,12 @@
 package com.flexpool.core.executor;
 
+import com.flexpool.config.FlexPoolProperties;
+import com.flexpool.config.event.FlexPoolConfigUpdateEvent;
 import com.flexpool.core.config.ThreadPoolExecutorProperties;
 import com.flexpool.core.enums.RejectedPolicyTypeEnum;
 import com.flexpool.core.executor.support.ResizableCapacityLinkedBlockingQueue;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.event.EventListener;
 
 import java.util.List;
 import java.util.Objects;
@@ -24,6 +27,20 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 @Slf4j
 public class FlexPoolRefresher {
+
+    /**
+     * 监听 Spring 容器中发布的配置变更事件，触发批量热刷新。
+     */
+    @EventListener
+    public void onConfigUpdate(FlexPoolConfigUpdateEvent event) {
+        // 从 event 取出 FlexPoolProperties，若非空则调用 refreshAll(props.getExecutors())
+        FlexPoolProperties flexPoolProperties = event.getFlexPoolProperties();
+        if (Objects.isNull(flexPoolProperties)) {
+            // Spring 事件默认同步广播，一个监听器抛异常会打断后面其他监听器的执行
+            return;
+        }
+        refreshAll(flexPoolProperties.getExecutors());
+    }
 
     /**
      * 批量刷新多个线程池配置，返回实际发生变更的线程池数量。
