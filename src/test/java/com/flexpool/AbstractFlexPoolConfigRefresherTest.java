@@ -134,7 +134,7 @@ class AbstractFlexPoolConfigRefresherTest {
                     assertEquals(6, pool.getCorePoolSize());
                     assertEquals(12, pool.getMaximumPoolSize());
                     assertEquals(100, ((ResizableCapacityLinkedBlockingQueue<?>) pool.getQueue()).getCapacity());
-                    assertInstanceOf(ThreadPoolExecutor.CallerRunsPolicy.class, pool.getRejectedExecutionHandler());
+                    assertEquals("CallerRunsPolicy", pool.getRejectedExecutionHandler().toString());
                 });
     }
 }

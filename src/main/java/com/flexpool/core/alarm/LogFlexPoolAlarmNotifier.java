@@ -10,7 +10,7 @@ public class LogFlexPoolAlarmNotifier implements FlexPoolAlarmNotifier {
 
     @Override
     public void sendAlarm(FlexPoolAlarmMessage message) {
-        log.warn("[FlexPool Alarm] type={}, poolId={}, rate={}% (threshold={}%), active={}/{}, queue={}/{}, completed={}",
+        log.warn("[FlexPool Alarm] type={}, poolId={}, rate={}% (threshold={}%), active={}/{}, queue={}/{}, rejectCount={}, handler={}, completed={}",
                 message.getAlarmType(),
                 message.getThreadPoolId(),
                 message.getCurrentRate(),
@@ -19,6 +19,8 @@ public class LogFlexPoolAlarmNotifier implements FlexPoolAlarmNotifier {
                 message.getMaximumPoolSize(),
                 message.getWorkQueueSize(),
                 message.getWorkQueueCapacity(),
+                message.getRejectCount(),
+                message.getRejectedHandlerName(),
                 message.getCompletedTaskCount());
     }
 }

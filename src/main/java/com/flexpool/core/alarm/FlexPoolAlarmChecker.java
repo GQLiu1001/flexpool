@@ -2,13 +2,16 @@ package com.flexpool.core.alarm;
 
 import com.flexpool.core.config.ThreadPoolExecutorProperties;
 import com.flexpool.core.executor.FlexPoolRegistry;
+import com.flexpool.core.executor.FlexThreadPoolExecutor;
 import com.flexpool.core.executor.ThreadPoolExecutorHolder;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -19,13 +22,17 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * 使用单线程守护调度器以固定延迟（scheduleWithFixedDelay）每 5 秒巡检所有已注册线程池：
  * 1. 活跃度告警（ACTIVITY）：activeCount / maximumPoolSize >= activeThreshold；
- * 2. 队列负载告警（CAPACITY）：queueSize / (queueSize + remainingCapacity) >= queueThreshold。
+ * 2. 队列负载告警（CAPACITY）：queueSize / (queueSize + remainingCapacity) >= queueThreshold；
+ * 3. 拒绝策略告警（REJECT）：currentRejectCount > lastRejectCount。
  */
 @Slf4j
 public class FlexPoolAlarmChecker {
 
     /** 支持多通道告警通知器列表（Spring 自动收集容器内所有 FlexPoolAlarmNotifier Bean） */
     private final List<FlexPoolAlarmNotifier> alarmNotifiers;
+
+    /** 记录每个线程池上一次巡检时的累计拒绝次数，用于增量对比触发 REJECT 告警 */
+    private final Map<String, Long> lastRejectCountMap = new ConcurrentHashMap<>();
 
     public FlexPoolAlarmChecker(FlexPoolAlarmNotifier alarmNotifier) {
         this(alarmNotifier == null ? List.of() : List.of(alarmNotifier));
@@ -73,9 +80,10 @@ public class FlexPoolAlarmChecker {
                 if (holder.getExecutorProperties().getAlarm()!=null ){
                     ThreadPoolExecutorProperties.AlarmConfig alarm = holder.getExecutorProperties().getAlarm();
                     if (Boolean.TRUE.equals(alarm.getEnable())) {
-                        //    依次调用 checkQueueUsage(holder) 和 checkActiveRate(holder)。
+                        //    依次调用 checkActiveRate(holder)、checkQueueUsage(holder) 和 checkRejectCount(holder)。
                         checkActiveRate(holder);
                         checkQueueUsage(holder);
+                        checkRejectCount(holder);
                     }
                 }
             }
@@ -125,6 +133,27 @@ public class FlexPoolAlarmChecker {
     }
 
     /**
+     * 检查拒绝策略触发次数是否新增（增量对比，避免在拒绝回调中同步发告警拖垮业务线程）。
+     */
+    private void checkRejectCount(ThreadPoolExecutorHolder holder) {
+        // 1. 判断 holder.getExecutor() 是否为 FlexThreadPoolExecutor，不是则直接 return；
+        ThreadPoolExecutor executor = holder.getExecutor();
+        if(executor instanceof FlexThreadPoolExecutor flexExecutor){
+            // 2. 获取 currentRejectCount = flexExecutor.getRejectCount().get()，
+            long currentRejectCount = flexExecutor.getRejectCount().get();
+            //    以及 lastRejectCount = lastRejectCountMap.getOrDefault(holder.getThreadPoolId(), 0L)；
+            Long lastRejectCount = lastRejectCountMap.getOrDefault(holder.getThreadPoolId(), 0L);
+            // 3. 若 currentRejectCount > lastRejectCount： 发生了新拒绝
+            //    - 调用 sendAlarmMessage("REJECT", 0, 0, holder) 触发拒绝告警；
+            if (currentRejectCount > lastRejectCount) {
+                sendAlarmMessage("REJECT", 0, 0, holder);
+                //    - 更新 lastRejectCountMap.put(holder.getThreadPoolId(), currentRejectCount) 防止下次无新增时重复告警。
+                lastRejectCountMap.put(holder.getThreadPoolId(), currentRejectCount);
+            }
+        }
+    }
+
+    /**
      * 组装完整运行时快照并通过 FlexPoolAlarmNotifier 发送告警。
      */
     private void sendAlarmMessage(String alarmType, int currentRate, int threshold, ThreadPoolExecutorHolder holder) {
@@ -132,6 +161,9 @@ public class FlexPoolAlarmChecker {
         BlockingQueue<Runnable> queue = executor.getQueue();
         int workQueueSize = queue.size();
         int remainingCapacity = queue.remainingCapacity();
+        long rejectCount = (executor instanceof FlexThreadPoolExecutor flexExecutor)
+                ? flexExecutor.getRejectCount().get()
+                : -1L;
 
         FlexPoolAlarmMessage message = FlexPoolAlarmMessage.builder()
                 .alarmType(alarmType)
@@ -146,7 +178,8 @@ public class FlexPoolAlarmChecker {
                 .workQueueSize(workQueueSize)
                 .workQueueRemainingCapacity(remainingCapacity)
                 .workQueueCapacity(workQueueSize + remainingCapacity)
-                .rejectedHandlerName(executor.getRejectedExecutionHandler().getClass().getSimpleName())
+                .rejectedHandlerName(executor.getRejectedExecutionHandler().toString())
+                .rejectCount(rejectCount)
                 .currentRate(currentRate)
                 .threshold(threshold)
                 .timestamp(LocalDateTime.now())

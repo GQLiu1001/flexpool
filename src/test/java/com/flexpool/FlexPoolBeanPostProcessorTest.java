@@ -84,7 +84,7 @@ class FlexPoolBeanPostProcessorTest {
                     assertEquals(10, managed.getMaximumPoolSize());
                     assertEquals(120L, managed.getKeepAliveTime(TimeUnit.SECONDS));
                     assertTrue(managed.allowsCoreThreadTimeOut());
-                    assertInstanceOf(ThreadPoolExecutor.CallerRunsPolicy.class, managed.getRejectedExecutionHandler());
+                    assertEquals("CallerRunsPolicy", managed.getRejectedExecutionHandler().toString());
 
                     ThreadPoolExecutorHolder holder = FlexPoolRegistry.getHolder("order-notify-pool");
                     assertNotNull(holder);

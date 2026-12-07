@@ -51,6 +51,9 @@ public class FlexPoolAlarmMessage {
     /** 拒绝策略名称 */
     private String rejectedHandlerName;
 
+    /** 累计拒绝任务次数（非 FlexThreadPoolExecutor 时为 -1） */
+    private long rejectCount;
+
     /** 触发本次告警的实际比率（百分比，如 80 表示 80%） */
     private int currentRate;
 

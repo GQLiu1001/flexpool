@@ -63,7 +63,7 @@ class FlexPoolRefresherTest {
         assertEquals(16, executor.getMaximumPoolSize());
         assertEquals(90L, executor.getKeepAliveTime(TimeUnit.SECONDS));
         assertTrue(executor.allowsCoreThreadTimeOut());
-        assertInstanceOf(ThreadPoolExecutor.CallerRunsPolicy.class, executor.getRejectedExecutionHandler());
+        assertEquals("CallerRunsPolicy", executor.getRejectedExecutionHandler().toString());
 
         // 2. 幂等校验：再次提交完全相同的配置应直接跳过返回 false
         assertFalse(refresher.refresh(scaleUp));
@@ -107,7 +107,7 @@ class FlexPoolRefresherTest {
         assertEquals(1, refresher.refreshAll(parsed.getExecutors()));
         assertEquals(6, executor.getCorePoolSize());
         assertEquals(12, executor.getMaximumPoolSize());
-        assertInstanceOf(ThreadPoolExecutor.DiscardOldestPolicy.class, executor.getRejectedExecutionHandler());
+        assertEquals("DiscardOldestPolicy", executor.getRejectedExecutionHandler().toString());
     }
 
     @Test
