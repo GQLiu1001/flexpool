@@ -11,10 +11,9 @@ import org.springframework.context.annotation.Configuration;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Spring Boot 3 Starter 双重可插拔开关验收测试：
+ * Spring Boot 3 Starter 可插拔开关验收测试：
  * 1. 未标 @EnableFlexPool -> 不装配；
- * 2. 标了 @EnableFlexPool -> 自动装配并绑定 YAML；
- * 3. 标了 @EnableFlexPool 但 flexpool.enabled=false -> 不装配。
+ * 2. 标了 @EnableFlexPool -> 自动装配并绑定 YAML。
  */
 class FlexPoolAutoConfigurationTest {
 
@@ -45,19 +44,10 @@ class FlexPoolAutoConfigurationTest {
                 .run(context -> {
                     assertTrue(context.containsBean(FlexPoolAutoConfiguration.class.getName()));
                     FlexPoolProperties props = context.getBean(FlexPoolProperties.class);
-                    assertTrue(props.isEnabled());
                     assertEquals(1, props.getExecutors().size());
                     assertEquals("order-pool", props.getExecutors().getFirst().getThreadPoolId());
                     assertEquals(4, props.getExecutors().getFirst().getCorePoolSize());
                     assertNotNull(props.getExecutors().getFirst().getAlarm());
                 });
-    }
-
-    @Test
-    void shouldSkipAutoConfigurationWhenPropertyDisabled() {
-        contextRunner
-                .withUserConfiguration(EnabledAppConfig.class)
-                .withPropertyValues("flexpool.enabled=false")
-                .run(context -> assertFalse(context.containsBean(FlexPoolAutoConfiguration.class.getName())));
     }
 }
