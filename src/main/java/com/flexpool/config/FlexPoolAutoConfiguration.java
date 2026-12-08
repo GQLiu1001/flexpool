@@ -7,11 +7,16 @@ import com.flexpool.core.executor.FlexPoolRefresher;
 import com.flexpool.core.monitor.FlexPoolMonitor;
 import com.flexpool.core.monitor.FlexPoolMonitorCollector;
 import com.flexpool.core.monitor.LogFlexPoolMonitorCollector;
+import com.flexpool.core.monitor.MicrometerFlexPoolMonitorCollector;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 
 import java.util.List;
 
@@ -73,6 +78,28 @@ public class FlexPoolAutoConfiguration {
     public FlexPoolMonitor flexPoolMonitor(FlexPoolProperties properties,
                                            List<FlexPoolMonitorCollector> collectors) {
         return new FlexPoolMonitor(properties.getMonitor(), collectors);
+    }
+
+    /**
+     * 仅当业务方类路径存在 Micrometer 且容器中有 MeterRegistry（如引入了 Actuator / Prometheus）时，
+     * 才自动注册 Micrometer 指标采集器，放在独立静态内部类中避免未引入 Micrometer 时类加载报错。
+     * 默认 @Configuration（proxyBeanMethods = true）：
+     *  Spring 会给这个配置类生成一个 CGLIB 代理子类，用来拦截 @Bean 方法之间的互相调用（比如你在 beanB()
+     *      里直接调 beanA()，代理会保证返回容器里同一个单例，而不是重复 new）。
+     * @Configuration(proxyBeanMethods = false)：
+     *  告诉 Spring：“我里面的 @Bean 方法都是靠参数注入依赖，不会互相直接调，别浪费时间给我生成 CGLIB 代理类了！”
+     */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(MeterRegistry.class)
+    static class MicrometerMonitorConfiguration {
+
+        @Bean
+        @ConditionalOnBean(MeterRegistry.class)
+        public MicrometerFlexPoolMonitorCollector micrometerFlexPoolMonitorCollector(MeterRegistry meterRegistry,
+                                                                                     Environment environment) {
+            String appName = environment.getProperty("spring.application.name", "unknown");
+            return new MicrometerFlexPoolMonitorCollector(meterRegistry, appName);
+        }
     }
 
     // 后续还会在这里注册：

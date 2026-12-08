@@ -90,4 +90,24 @@ public class ThreadPoolRuntimeInfo {
                 .rejectCount(rejectCount)
                 .build();
     }
+
+    /**
+     * 原地将最新快照数据同步到当前对象（不替换对象引用）。
+     * <p>
+     * 供 Micrometer Gauge 缓存对象原地刷新使用，避免频繁更换对象导致 Gauge 弱引用失效返回 NaN。
+     */
+    public void updateFrom(ThreadPoolRuntimeInfo latest) {
+        this.corePoolSize = latest.corePoolSize;
+        this.maximumPoolSize = latest.maximumPoolSize;
+        this.currentPoolSize = latest.currentPoolSize;
+        this.activePoolSize = latest.activePoolSize;
+        this.largestPoolSize = latest.largestPoolSize;
+        this.completedTaskCount = latest.completedTaskCount;
+        this.workQueueName = latest.workQueueName;
+        this.workQueueCapacity = latest.workQueueCapacity;
+        this.workQueueSize = latest.workQueueSize;
+        this.workQueueRemainingCapacity = latest.workQueueRemainingCapacity;
+        this.rejectedHandlerName = latest.rejectedHandlerName;
+        this.rejectCount = latest.rejectCount;
+    }
 }
