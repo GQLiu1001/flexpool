@@ -4,6 +4,9 @@ import com.flexpool.core.alarm.FlexPoolAlarmChecker;
 import com.flexpool.core.alarm.FlexPoolAlarmNotifier;
 import com.flexpool.core.alarm.LogFlexPoolAlarmNotifier;
 import com.flexpool.core.executor.FlexPoolRefresher;
+import com.flexpool.core.monitor.FlexPoolMonitor;
+import com.flexpool.core.monitor.FlexPoolMonitorCollector;
+import com.flexpool.core.monitor.LogFlexPoolMonitorCollector;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -58,6 +61,18 @@ public class FlexPoolAutoConfiguration {
     @Bean(initMethod = "start", destroyMethod = "stop")
     public FlexPoolAlarmChecker flexPoolAlarmChecker(List<FlexPoolAlarmNotifier> alarmNotifiers) {
         return new FlexPoolAlarmChecker(alarmNotifiers);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public FlexPoolMonitorCollector flexPoolMonitorCollector() {
+        return new LogFlexPoolMonitorCollector();
+    }
+
+    @Bean(initMethod = "start", destroyMethod = "stop")
+    public FlexPoolMonitor flexPoolMonitor(FlexPoolProperties properties,
+                                           List<FlexPoolMonitorCollector> collectors) {
+        return new FlexPoolMonitor(properties.getMonitor(), collectors);
     }
 
     // 后续还会在这里注册：
