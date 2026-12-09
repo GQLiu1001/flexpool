@@ -1,6 +1,7 @@
 package com.flexpool.config;
 
 import com.flexpool.core.config.ThreadPoolExecutorProperties;
+import com.flexpool.web.WebThreadPoolConfig;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -14,6 +15,10 @@ import java.util.List;
  *   monitor:
  *     enable: true
  *     collect-interval: 10
+ *   web:
+ *     core-pool-size: 20
+ *     maximum-pool-size: 200
+ *     keep-alive-time: 60
  *   executors:
  *     - thread-pool-id: order-notify-pool
  *       core-pool-size: 4
@@ -27,6 +32,9 @@ public class FlexPoolProperties {
 
     /** 运行时定时监控配置（默认关闭，开启后按固定周期采集并输出） */
     private MonitorConfig monitor = new MonitorConfig();
+
+    /** Web 容器（如 Tomcat）线程池动态调参配置（可选） */
+    private WebThreadPoolConfig web;
 
     /** 在配置文件中声明的动态线程池清单 */
     private List<ThreadPoolExecutorProperties> executors = new ArrayList<>();

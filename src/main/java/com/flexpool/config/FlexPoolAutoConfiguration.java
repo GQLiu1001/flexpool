@@ -8,12 +8,16 @@ import com.flexpool.core.monitor.FlexPoolMonitor;
 import com.flexpool.core.monitor.FlexPoolMonitorCollector;
 import com.flexpool.core.monitor.LogFlexPoolMonitorCollector;
 import com.flexpool.core.monitor.MicrometerFlexPoolMonitorCollector;
+import com.flexpool.web.TomcatWebThreadPoolService;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.SearchStrategy;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.web.embedded.tomcat.ConfigurableTomcatWebServerFactory;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -35,6 +39,9 @@ import java.util.List;
 // 只有启动类标注了 @EnableFlexPool（从而导入 Marker Bean），才会触发自动装配
 @ConditionalOnBean(MarkerConfiguration.Marker.class)
 public class FlexPoolAutoConfiguration {
+
+    // 对于下面这些方法 Spring 按参数类型去容器里找对应的 Bean 塞给你
+    // 这其实就是 IoC 不同于 POJO 承载信息 这些返回去的 Bean 其实是 功能性组件 Service ！
 
     // Spring 加载 FlexPoolAutoConfiguration 时，会扫描里面所有标了 @Bean 的方法；
     // Spring 自动调用这个方法（并把容器里的 FlexPoolProperties 注入到参数里），然后把返回值登记进 Spring 容器托管；
@@ -102,7 +109,27 @@ public class FlexPoolAutoConfiguration {
         }
     }
 
+    /**
+     * 仅当类路径存在 Tomcat + Servlet 且容器采用嵌入式 Tomcat 时，自动装配 Tomcat 线程池管理服务。
+     * 同样放在独立静态内部类中，避免非 Web 项目因缺少 Tomcat 类触发 NoClassDefFoundError。
+     */
+    @Configuration(proxyBeanMethods = false)
+    // 多个是逻辑 and
+    @ConditionalOnClass(name = {
+            "org.apache.catalina.startup.Tomcat",
+            "org.apache.coyote.UpgradeProtocol",
+            "jakarta.servlet.Servlet"
+    })
+    static class TomcatWebThreadPoolConfiguration {
+
+        @Bean
+        //search = SearchStrategy.CURRENT 限定只在当前 Spring 容器里查找
+        @ConditionalOnBean(value = ConfigurableTomcatWebServerFactory.class, search = SearchStrategy.CURRENT)
+        public TomcatWebThreadPoolService tomcatWebThreadPoolService(ApplicationContext applicationContext) {
+            return new TomcatWebThreadPoolService(applicationContext);
+        }
+    }
+
     // 后续还会在这里注册：
-    // - 优雅停机监听器（ContextClosedEvent）
     // - 本地控制台 API
 }
