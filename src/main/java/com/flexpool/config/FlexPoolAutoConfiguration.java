@@ -9,6 +9,8 @@ import com.flexpool.core.monitor.FlexPoolMonitorCollector;
 import com.flexpool.core.monitor.LogFlexPoolMonitorCollector;
 import com.flexpool.core.monitor.MicrometerFlexPoolMonitorCollector;
 import com.flexpool.web.TomcatWebThreadPoolService;
+import com.flexpool.web.WebThreadPoolRefreshListener;
+import com.flexpool.web.WebThreadPoolService;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -127,6 +129,13 @@ public class FlexPoolAutoConfiguration {
         @ConditionalOnBean(value = ConfigurableTomcatWebServerFactory.class, search = SearchStrategy.CURRENT)
         public TomcatWebThreadPoolService tomcatWebThreadPoolService(ApplicationContext applicationContext) {
             return new TomcatWebThreadPoolService(applicationContext);
+        }
+
+        @Bean
+        @ConditionalOnBean(WebThreadPoolService.class)
+        @ConditionalOnMissingBean
+        public WebThreadPoolRefreshListener webThreadPoolRefreshListener(WebThreadPoolService webThreadPoolService) {
+            return new WebThreadPoolRefreshListener(webThreadPoolService);
         }
     }
 
