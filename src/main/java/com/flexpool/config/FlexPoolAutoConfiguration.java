@@ -12,12 +12,14 @@ import com.flexpool.web.TomcatWebThreadPoolService;
 import com.flexpool.web.WebThreadPoolRefreshListener;
 import com.flexpool.web.WebThreadPoolService;
 import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.SearchStrategy;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.boot.web.embedded.tomcat.ConfigurableTomcatWebServerFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -55,6 +57,11 @@ public class FlexPoolAutoConfiguration {
     // 加上 static 后，Spring 可以直接按类调用这个方法造出安检员，不需要提前实例化外层配置类，这是 Spring 官方推荐的标准写法。
     public static FlexPoolBeanPostProcessor flexPoolBeanPostProcessor(FlexPoolProperties properties) {
         return new FlexPoolBeanPostProcessor(properties);
+    }
+
+    @Bean
+    public FlexPoolBannerPrinter flexPoolBannerPrinter(ObjectProvider<BuildProperties> buildProperties) {
+        return new FlexPoolBannerPrinter(buildProperties.getIfAvailable());
     }
 
     @Bean
