@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3254.009666666666 1571.8000000000002" width="3254.009666666666" height="1571.8000000000002" style="--bg:#FFFFFF;--fg:#1E293B;--line:#64748B;--muted:#475569;--surface:#F8FAFC;--border:#CBD5E1;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="S1" data-label="阶段一：Spring Boot 3 按需自动装配">
+  <rect x="573.3846111111111" y="40" width="1627.2329999999995" height="351.6" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="573.3846111111111" y="40" width="1627.2329999999995" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="585.3846111111111" y="54" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">阶段一：Spring Boot 3 按需自动装配</text>
+</g>
+<g class="subgraph" data-id="S2" data-label="阶段二：线程池发现、覆盖与注册">
+  <rect x="1037.9718611111107" y="451.6" width="1221.9257499999999" height="351.6" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="1037.9718611111107" y="451.6" width="1221.9257499999999" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1049.9718611111107" y="465.6" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">阶段二：线程池发现、覆盖与注册</text>
+</g>
+<g class="subgraph" data-id="S3" data-label="阶段三：运行时热更新（单池 &amp; 观察者广播）">
+  <rect x="1380.7529999999997" y="857.2000000000003" width="899.2381666666664" height="674.6" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="1380.7529999999997" y="857.2000000000003" width="899.2381666666664" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1392.7529999999997" y="871.2000000000003" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">阶段三：运行时热更新（单池 &amp; 观察者广播）</text>
+</g>
+<g class="subgraph" data-id="S4" data-label="阶段四：后台低频巡检与可观测性">
+  <rect x="40" y="857.2" width="1312.7529999999997" height="419.9" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="40" y="857.2" width="1312.7529999999997" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="52" y="871.2" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">阶段四：后台低频巡检与可观测性</text>
+</g>
+<g class="subgraph" data-id="S5" data-label="阶段五：Spring 容器关闭与任务防丢失">
+  <rect x="2307.9911666666662" y="833.2000000000002" width="906.0184999999997" height="266.70000000000005" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="2307.9911666666662" y="833.2000000000002" width="906.0184999999997" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="2319.9911666666662" y="847.2000000000002" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">阶段五：Spring 容器关闭与任务防丢失</text>
+</g>
+<polyline class="edge" data-from="S1" data-to="S2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1229.7646111111108,391.6 1229.7646111111108,421.6 1163.2586111111107,421.6 1163.2586111111107,451.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="S2" data-to="S5" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1990.2451111111106,803.2 1990.2451111111106,821.2000000000002 2761.000416666666,821.2000000000002 2761.000416666666,833.2000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A4" data-to="B3" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1239.7646111111108,375.6 1239.7646111111108,641.4000000000001 1324.2933611111107,641.4000000000001 1324.2933611111107,665.4000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A7" data-to="B5" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1980.2451111111106,375.6 1980.2451111111104,495.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B4" data-to="S3" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1414.4005277777774,787.2 1414.4005277777774,845.2000000000003 1680.4990555555553,845.2000000000003 1680.4990555555553,857.2000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B5" data-to="S3" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1980.2451111111104,532.5 1980.2451111111106,857.2000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B4" data-to="S4" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1234.186194444444,787.2 1234.186194444444,845.2 696.3764999999999,845.2 696.3764999999999,857.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A1" data-to="A2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1410.5278611111107,120.9 1410.5278611111107,168.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A2" data-to="A3" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1410.5278611111107,205.8 1410.5278611111107,253.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A3" data-to="A4" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1410.5278611111105,290.70000000000005 1410.5278611111105,314.70000000000005 1239.7646111111108,314.70000000000005 1239.7646111111108,338.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A3" data-to="A5" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1410.5278611111105,290.70000000000005 1410.5278611111105,314.70000000000005 1581.2911111111107,314.70000000000005 1581.2911111111107,338.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A3" data-to="A6" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1410.5278611111105,290.70000000000005 1410.5278611111105,314.70000000000005 827.102111111111,314.70000000000005 827.102111111111,338.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="A3" data-to="A7" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1410.5278611111105,290.70000000000005 1410.5278611111105,314.70000000000005 1980.2451111111106,314.70000000000005 1980.2451111111106,338.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B1" data-to="B2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1475.3281111111107,532.5 1475.3281111111107,580.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B2" data-to="B3" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1475.3281111111107,617.4 1475.3281111111107,641.4000000000001 1324.2933611111107,641.4000000000001 1324.2933611111107,665.4000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B3" data-to="B4" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1324.2933611111107,702.3000000000001 1324.2933611111107,750.3000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C1" data-to="C2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1703.809583333333,926.1000000000003 1703.809583333333,974.1000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C3" data-to="C4" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1983.885083333333,1095.9000000000003 1983.885083333333,1119.9000000000003 1880.8494999999996,1119.9000000000003 1880.8494999999996,1155.9000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C2" data-to="C4" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="POST /refresh-yaml" points="1703.809583333333,1011.0000000000001 1703.8095833333327,1119.9000000000003 1806.8451666666663,1119.9000000000003 1806.8451666666663,1155.9000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C4" data-to="C5" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1843.847333333333,1192.8000000000002 1843.847333333333,1232.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C2" data-to="C6" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="PUT /pools/{id}" points="1641.081583333333,1011.0000000000001 1641.081583333333,1035.0000000000002 1596.4794999999997,1035.0000000000002 1596.4794999999997,1358.0000000000002 1575.1148333333329,1358.0000000000002 1575.1148333333329,1394.0000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C5" data-to="C6" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="@EventListener 观察者 1" points="1791.5311666666662,1269.4 1791.5311666666662,1289.7000000000003 1696.6486666666663,1289.7000000000003 1696.6486666666663,1358.0000000000002 1692.3441666666663,1358.0000000000002 1692.3441666666663,1394.0000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C6" data-to="C7" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1633.7294999999995,1430.9000000000003 1633.7294999999997,1478.9000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C5" data-to="C8" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="@EventListener 观察者 2" points="1896.1634999999997,1269.4 1896.1634999999997,1289.7000000000003 1998.6214166666662,1289.7000000000003 1998.6214166666662,1394.0000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C2" data-to="C9" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="PUT /web-pool" points="1766.5375833333328,1011.0000000000001 1766.5375833333328,1035.0000000000002 2194.5525833333327,1035.0000000000002 2194.5525833333327,1442.9000000000003 2152.1958333333328,1442.9000000000003 2152.1958333333328,1478.9000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C8" data-to="C9" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1998.6214166666662,1430.9000000000003 1998.6214166666662,1442.9000000000003 2040.4004999999993,1442.9000000000003 2040.4004999999993,1478.9000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D1" data-to="D2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1119.7834999999998,926.1000000000003 1119.7834999999998,974.1000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D2" data-to="D3" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1119.7834999999998,1011.0000000000001 1119.7834999999998,1059.0000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D3" data-to="D4" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="放行" points="1119.7834999999998,1095.9000000000003 1119.7834999999998,1232.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D5" data-to="D6" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="431.1357499999999,926.1000000000003 431.1357499999999,974.1000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D6" data-to="D7" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="431.1357499999999,1011.0000000000001 431.1357499999999,1035.0000000000002 217.765,1035.0000000000002 217.765,1059.0000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D6" data-to="D8" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="431.1357499999999,1011.0000000000001 431.1357499999999,1035.0000000000002 644.5065,1035.0000000000002 644.5065,1059.0000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="E1" data-to="E2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="2751.552666666666,926.1000000000003 2751.552666666666,950.1000000000001 2529.475166666666,950.1000000000001 2529.475166666666,974.1000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="E1" data-to="E3" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="2751.552666666666,926.1000000000003 2751.552666666666,950.1000000000001 2973.630166666666,950.1000000000001 2973.630166666666,974.1000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="E3" data-to="E4" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="2973.630166666666,1011.0000000000002 2973.630166666666,1059.0000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="C2" data-to="C4" data-label="POST /refresh-yaml">
+  <rect x="1648.309583333333" y="1074.3000000000002" width="110.908" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1703.763583333333" y="1089.4500000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">POST /refresh-yaml</text>
+</g>
+<g class="edge-label" data-from="C2" data-to="C6" data-label="PUT /pools/{id}">
+  <rect x="1552.4794999999995" y="1159.2000000000003" width="87.14800000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1596.0534999999995" y="1174.3500000000004" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">PUT /pools/{id}</text>
+</g>
+<g class="edge-label" data-from="C5" data-to="C6" data-label="@EventListener 观察者 1">
+  <rect x="1629.1486666666663" y="1320.7000000000003" width="134.07400000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1696.1856666666663" y="1335.8500000000004" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">@EventListener 观察者 1</text>
+</g>
+<g class="edge-label" data-from="C5" data-to="C8" data-label="@EventListener 观察者 2">
+  <rect x="1929.6214166666662" y="1320.7000000000003" width="137.63800000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1998.4404166666661" y="1335.8500000000004" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">@EventListener 观察者 2</text>
+</g>
+<g class="edge-label" data-from="C2" data-to="C9" data-label="PUT /web-pool">
+  <rect x="2151.5525833333327" y="1244.1000000000001" width="85.96000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="2194.5325833333327" y="1259.2500000000002" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">PUT /web-pool</text>
+</g>
+<g class="edge-label" data-from="D3" data-to="D4" data-label="放行">
+  <rect x="1098.7834999999998" y="1150.9" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1119.4884999999997" y="1166.0500000000002" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">放行</text>
+</g>
+<g class="node" data-id="A1" data-label="业务启动类标注 @EnableFlexPool" data-shape="rectangle">
+  <rect x="1284.7013611111106" y="84" width="251.65299999999993" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1410.5278611111105" y="102.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">业务启动类标注 @EnableFlexPool</text>
+</g>
+<g class="node" data-id="A2" data-label="@Import(MarkerConfiguration) 注册 Marker Bean" data-shape="rectangle">
+  <rect x="1245.4283611111107" y="168.9" width="330.1989999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1410.5278611111107" y="187.35000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">@Import(MarkerConfiguration) 注册 Marker Bean</text>
+</g>
+<g class="node" data-id="A3" data-label="AutoConfiguration.imports 加载 FlexPoolAutoConfiguration" data-shape="rectangle">
+  <rect x="1217.6408611111106" y="253.8" width="385.77399999999994" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1410.5278611111105" y="272.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">AutoConfiguration.imports 加载 FlexPoolAutoConfiguration</text>
+</g>
+<g class="node" data-id="A4" data-label="绑定 FlexPoolProperties (application.yaml)" data-shape="rectangle">
+  <rect x="1092.8196111111108" y="338.70000000000005" width="293.8899999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1239.7646111111108" y="357.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">绑定 FlexPoolProperties (application.yaml)</text>
+</g>
+<g class="node" data-id="A5" data-label="FlexPoolBannerPrinter 打印 FLEXPOOL Banner" data-shape="rectangle">
+  <rect x="1414.7096111111107" y="338.70000000000005" width="333.16299999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1581.2911111111107" y="357.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">FlexPoolBannerPrinter 打印 FLEXPOOL Banner</text>
+</g>
+<g class="node" data-id="A6" data-label="装配核心组件: BeanPostProcessor / Refresher / AlarmChecker / Monitor" data-shape="rectangle">
+  <rect x="589.3846111111111" y="338.70000000000005" width="475.4349999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="827.102111111111" y="357.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">装配核心组件: BeanPostProcessor / Refresher / AlarmChecker / Monitor</text>
+</g>
+<g class="node" data-id="A7" data-label="条件装配可选扩展: Micrometer / Tomcat 适配 / AdminConsole" data-shape="rectangle">
+  <rect x="1775.8726111111107" y="338.70000000000005" width="408.7449999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1980.2451111111106" y="357.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">条件装配可选扩展: Micrometer / Tomcat 适配 / AdminConsole</text>
+</g>
+<g class="node" data-id="B1" data-label="业务声明 @Bean @DynamicThreadPool (FlexThreadPoolBuilder)" data-shape="rectangle">
+  <rect x="1262.0636111111107" y="495.6" width="426.52899999999994" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1475.3281111111107" y="514.0500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">业务声明 @Bean @DynamicThreadPool (FlexThreadPoolBuilder)</text>
+</g>
+<g class="node" data-id="B2" data-label="创建 FlexThreadPoolExecutor + ResizableCapacityLinkedBlockingQueue + 拒绝计数包装" data-shape="rectangle">
+  <rect x="1184.2586111111107" y="580.5" width="582.139" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1475.3281111111107" y="598.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">创建 FlexThreadPoolExecutor + ResizableCapacityLinkedBlockingQueue + 拒绝计数包装</text>
+</g>
+<g class="node" data-id="B3" data-label="FlexPoolBeanPostProcessor 拦截 Bean 初始化" data-shape="rectangle">
+  <rect x="1159.1938611111107" y="665.4000000000001" width="330.19899999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1324.2933611111107" y="683.8500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">FlexPoolBeanPostProcessor 拦截 Bean 初始化</text>
+</g>
+<g class="node" data-id="B4" data-label="按外部 YAML 覆盖参数 + 写入全局 FlexPoolRegistry (ThreadPoolExecutorHolder)" data-shape="rectangle">
+  <rect x="1053.9718611111107" y="750.3000000000001" width="540.6429999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1324.2933611111107" y="768.7500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">按外部 YAML 覆盖参数 + 写入全局 FlexPoolRegistry (ThreadPoolExecutorHolder)</text>
+</g>
+<g class="node" data-id="B5" data-label="TomcatWebThreadPoolService (ApplicationRunner) 启动后提取 Tomcat Executor" data-shape="rectangle">
+  <rect x="1716.5926111111107" y="495.6" width="527.3049999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1980.2451111111106" y="514.0500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">TomcatWebThreadPoolService (ApplicationRunner) 启动后提取 Tomcat Executor</text>
+</g>
+<g class="node" data-id="C1" data-label="浏览器打开 /flexpool/index.html" data-shape="rectangle">
+  <rect x="1589.0980833333329" y="889.2000000000003" width="229.42299999999992" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1703.8095833333327" y="907.6500000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">浏览器打开 /flexpool/index.html</text>
+</g>
+<g class="node" data-id="C2" data-label="FlexPoolAdminController REST API" data-shape="rectangle">
+  <rect x="1578.353583333333" y="974.1000000000001" width="250.91199999999992" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1703.809583333333" y="992.5500000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">FlexPoolAdminController REST API</text>
+</g>
+<g class="node" data-id="C3" data-label="AbstractFlexPoolConfigRefresher (模板方法可扩展配置源)" data-shape="rectangle">
+  <rect x="1783.2175833333329" y="1059.0000000000002" width="401.335" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1983.885083333333" y="1077.4500000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">AbstractFlexPoolConfigRefresher (模板方法可扩展配置源)</text>
+</g>
+<g class="node" data-id="C4" data-label="YamlConfigParser 解析 YAML" data-shape="rectangle">
+  <rect x="1732.840833333333" y="1155.9000000000003" width="222.013" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1843.847333333333" y="1174.3500000000004" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">YamlConfigParser 解析 YAML</text>
+</g>
+<g class="node" data-id="C5" data-label="发布 Spring 事件 FlexPoolConfigUpdateEvent" data-shape="rectangle">
+  <rect x="1686.898833333333" y="1232.5" width="313.89699999999993" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1843.847333333333" y="1250.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">发布 Spring 事件 FlexPoolConfigUpdateEvent</text>
+</g>
+<g class="node" data-id="C6" data-label="FlexPoolRefresher (持 holder.refreshLock 加锁 Diff)" data-shape="rectangle">
+  <rect x="1457.8854999999996" y="1394.0000000000002" width="351.6879999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1633.7294999999995" y="1412.4500000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">FlexPoolRefresher (持 holder.refreshLock 加锁 Diff)</text>
+</g>
+<g class="node" data-id="C7" data-label="安全顺序更新 core/max + setCapacity 扩缩容 + 换拒绝策略 + 审计日志" data-shape="rectangle">
+  <rect x="1396.7529999999997" y="1478.9000000000003" width="473.9529999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1633.7294999999997" y="1497.3500000000004" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">安全顺序更新 core/max + setCapacity 扩缩容 + 换拒绝策略 + 审计日志</text>
+</g>
+<g class="node" data-id="C8" data-label="WebThreadPoolRefreshListener 对比差异" data-shape="rectangle">
+  <rect x="1849.4534166666663" y="1394.0000000000002" width="298.33599999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1998.6214166666662" y="1412.4500000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">WebThreadPoolRefreshListener 对比差异</text>
+</g>
+<g class="node" data-id="C9" data-label="TomcatWebThreadPoolService 安全顺序热调参" data-shape="rectangle">
+  <rect x="1928.6051666666663" y="1478.9000000000003" width="335.3859999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="2096.298166666666" y="1497.3500000000004" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">TomcatWebThreadPoolService 安全顺序热调参</text>
+</g>
+<g class="node" data-id="D1" data-label="FlexPoolAlarmChecker (单线程守护调度 5s)" data-shape="rectangle">
+  <rect x="963.9464999999998" y="889.2000000000003" width="311.674" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1119.7834999999998" y="907.6500000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">FlexPoolAlarmChecker (单线程守护调度 5s)</text>
+</g>
+<g class="node" data-id="D2" data-label="遍历 FlexPoolRegistry: 活跃度 / 队列水位 / 拒绝增量" data-shape="rectangle">
+  <rect x="938.7524999999998" y="974.1000000000001" width="362.0619999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1119.7834999999998" y="992.5500000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">遍历 FlexPoolRegistry: 活跃度 / 队列水位 / 拒绝增量</text>
+</g>
+<g class="node" data-id="D3" data-label="AlarmRateLimiter (ConcurrentHashMap.compute 固定窗口防抖)" data-shape="rectangle">
+  <rect x="909.4829999999998" y="1059.0000000000002" width="420.601" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1119.7834999999998" y="1077.4500000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">AlarmRateLimiter (ConcurrentHashMap.compute 固定窗口防抖)</text>
+</g>
+<g class="node" data-id="D4" data-label="广播 List&lt;FlexPoolAlarmNotifier&gt; (默认 LogFlexPoolAlarmNotifier)" data-shape="rectangle">
+  <rect x="902.8139999999999" y="1232.5" width="433.9389999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1119.7834999999998" y="1250.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">广播 List&lt;FlexPoolAlarmNotifier&gt; (默认 LogFlexPoolAlarmNotifier)</text>
+</g>
+<g class="node" data-id="D5" data-label="FlexPoolMonitor (单线程守护调度 10s)" data-shape="rectangle">
+  <rect x="294.19424999999995" y="889.2000000000003" width="273.883" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="431.1357499999999" y="907.6500000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">FlexPoolMonitor (单线程守护调度 10s)</text>
+</g>
+<g class="node" data-id="D6" data-label="ThreadPoolRuntimeInfo.from(holder) 采集快照" data-shape="rectangle">
+  <rect x="273.44624999999996" y="974.1000000000001" width="315.3789999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="431.1357499999999" y="992.5500000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">ThreadPoolRuntimeInfo.from(holder) 采集快照</text>
+</g>
+<g class="node" data-id="D7" data-label="LogFlexPoolMonitorCollector 输出结构化日志" data-shape="rectangle">
+  <rect x="56" y="1059.0000000000002" width="323.53" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="217.765" y="1077.4500000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">LogFlexPoolMonitorCollector 输出结构化日志</text>
+</g>
+<g class="node" data-id="D8" data-label="MicrometerFlexPoolMonitorCollector (强引用缓存防 NaN -&gt; Prometheus)" data-shape="rectangle">
+  <rect x="407.53" y="1059.0000000000002" width="473.95299999999986" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="644.5065" y="1077.4500000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">MicrometerFlexPoolMonitorCollector (强引用缓存防 NaN -&gt; Prometheus)</text>
+</g>
+<g class="node" data-id="E1" data-label="收到停机信号 / Spring Context Close" data-shape="rectangle">
+  <rect x="2620.539166666666" y="889.2000000000003" width="262.02699999999993" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="2751.552666666666" y="907.6500000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">收到停机信号 / Spring Context Close</text>
+</g>
+<g class="node" data-id="E2" data-label="destroyMethod 自动调用 AlarmChecker#stop 与 Monitor#stop" data-shape="rectangle">
+  <rect x="2323.9911666666662" y="974.1000000000001" width="410.9679999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="2529.475166666666" y="992.5500000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">destroyMethod 自动调用 AlarmChecker#stop 与 Monitor#stop</text>
+</g>
+<g class="node" data-id="E3" data-label="Spring 销毁推断自动调用 FlexThreadPoolExecutor#shutdown" data-shape="rectangle">
+  <rect x="2762.959166666666" y="974.1000000000001" width="421.3419999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="2973.630166666666" y="992.5500000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Spring 销毁推断自动调用 FlexThreadPoolExecutor#shutdown</text>
+</g>
+<g class="node" data-id="E4" data-label="super.shutdown 拒新放旧 -&gt; awaitTermination 限时等存量任务完成" data-shape="rectangle">
+  <rect x="2749.250666666666" y="1059.0000000000002" width="448.7589999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="2973.630166666666" y="1077.4500000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">super.shutdown 拒新放旧 -&gt; awaitTermination 限时等存量任务完成</text>
+</g>
+</svg>
