@@ -82,20 +82,9 @@ flexpool:
 
 ## 二、全生命周期架构图
 
-```mermaid
-flowchart TD
-    A["@EnableFlexPool -> MarkerConfiguration -> FlexPoolAutoConfiguration"] --> B["FlexPoolBeanPostProcessor 发现 @DynamicThreadPool 并注册到 FlexPoolRegistry"]
-    A --> C["TomcatWebThreadPoolService (ApplicationRunner) 启动后提取 Tomcat Executor"]
-    B --> D["/flexpool/index.html & FlexPoolAdminController / AbstractFlexPoolConfigRefresher"]
-    D -->|"单池调参 / YAML 事件广播"| E["FlexPoolConfigUpdateEvent"]
-    E -->|"观察者 1"| F["FlexPoolRefresher (ReentrantLock + Diff + 安全改参 + 队列扩缩容)"]
-    E -->|"观察者 2"| G["WebThreadPoolRefreshListener -> TomcatWebThreadPoolService"]
-    B --> H["FlexPoolAlarmChecker (5s 守护巡检 + AlarmRateLimiter + 多通道通知)"]
-    B --> I["FlexPoolMonitor (10s 采集 -> Log / Micrometer Prometheus)"]
-    B --> J["Spring 销毁推断 -> FlexThreadPoolExecutor#shutdown (awaitTermination 优雅停机)"]
-```
+![FlexPool 全生命周期架构图](notes/mermaid-diagram.svg)
 
-> 详细五阶段流程图与核心类索引见 [notes/architecture-flow.md](notes/architecture-flow.md)。
+> 源码版 Mermaid 流程图与 5 阶段核心类索引见 [notes/architecture-flow.md](notes/architecture-flow.md)。
 
 ---
 
