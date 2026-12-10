@@ -1,5 +1,6 @@
 package com.flexpool.config;
 
+import com.flexpool.admin.FlexPoolAdminController;
 import com.flexpool.core.alarm.FlexPoolAlarmChecker;
 import com.flexpool.core.alarm.FlexPoolAlarmNotifier;
 import com.flexpool.core.alarm.LogFlexPoolAlarmNotifier;
@@ -17,11 +18,13 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.autoconfigure.condition.SearchStrategy;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.boot.web.embedded.tomcat.ConfigurableTomcatWebServerFactory;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -146,6 +149,21 @@ public class FlexPoolAutoConfiguration {
         }
     }
 
-    // 后续还会在这里注册：
-    // - 本地控制台 API
+    /**
+     * 仅在 Servlet Web 环境下（存在 Spring MVC DispatcherServlet）自动装配内置控制台 REST API。
+     * 访问 /flexpool/index.html 即可打开零依赖可视化监控与热调参大盘。
+     */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+    @ConditionalOnClass(name = "org.springframework.web.servlet.DispatcherServlet")
+    static class AdminConsoleConfiguration {
+
+        @Bean
+        @ConditionalOnMissingBean
+        public FlexPoolAdminController flexPoolAdminController(FlexPoolRefresher refresher,
+                                                               ApplicationEventPublisher eventPublisher,
+                                                               ObjectProvider<WebThreadPoolService> webThreadPoolService) {
+            return new FlexPoolAdminController(refresher, eventPublisher, webThreadPoolService);
+        }
+    }
 }

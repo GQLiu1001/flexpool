@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlexPool Console · 动态线程池控制台</title>
+    <link rel="icon" type="image/png" href="./logo.png">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --bg-subtle: #f1f5f9;
+            --surface: #ffffff;
+            --surface-hover: #f8fafc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: rgba(37, 99, 235, 0.10);
+            --green: #16a34a;
+            --green-soft: rgba(22, 163, 74, 0.12);
+            --amber: #d97706;
+            --amber-soft: rgba(217, 119, 6, 0.12);
+            --red: #dc2626;
+            --red-soft: rgba(220, 38, 38, 0.12);
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
+            --radius: 14px;
+        }
+        [data-theme="dark"] {
+            --bg: #0b1120;
+            --bg-subtle: #111827;
+            --surface: #151e31;
+            --surface-hover: #1b263d;
+            --border: #24324a;
+            --border-strong: #334666;
+            --text: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --primary-soft: rgba(59, 130, 246, 0.16);
+            --green: #22c55e;
+            --green-soft: rgba(34, 197, 94, 0.16);
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.16);
+            --red: #ef4444;
+            --red-soft: rgba(239, 68, 68, 0.16);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+            --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.28);
+            --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 顶部导航栏 */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: color-mix(in srgb, var(--surface) 88%, transparent);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .topbar-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            object-fit: cover;
+            display: block;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+        }
+        .brand-title {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 0 3px var(--green-soft);
+            display: inline-block;
+        }
+        .live-dot.paused {
+            background: var(--text-muted);
+            box-shadow: none;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        button:hover {
+            background: var(--surface-hover);
+            border-color: var(--border-strong);
+        }
+        button.primary {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+        }
+        button.primary:hover {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+        button.ghost {
+            padding: 7px 11px;
+            color: var(--text-secondary);
+        }
+        button.sm {
+            padding: 5px 11px;
+            font-size: 12px;
+            border-radius: 7px;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* 全局 KPI 概览条 */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        @media (max-width: 820px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .kpi-val {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+        }
+        .kpi-val.danger { color: var(--red); }
+        .kpi-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* 分区标题 */
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 24px 0 12px;
+        }
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .count-pill {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        /* 线程池卡片网格 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 16px;
+        }
+        @media (max-width: 480px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-strong);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .pool-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .pool-name {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .pill {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .pill.healthy { background: var(--green-soft); color: var(--green); }
+        .pill.warn { background: var(--amber-soft); color: var(--amber); }
+        .pill.danger { background: var(--red-soft); color: var(--red); }
+        .pill.web { background: var(--primary-soft); color: var(--primary); }
+
+        .meta-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .meta-chip {
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg-subtle);
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* 指标小块 */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .metric {
+            background: var(--bg-subtle);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .metric-value {
+            font-size: 17px;
+            font-weight: 700;
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+        .metric-value.danger { color: var(--red); }
+
+        /* 进度条 */
+        .bar-row { margin-top: 12px; }
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            font-variant-numeric: tabular-nums;
+        }
+        .bar-label strong { font-weight: 600; }
+        .bar-track {
+            height: 8px;
+            background: var(--bg-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #22c55e, #16a34a);
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .bar-fill.warn { background: linear-gradient(90deg, #f59e0b, #d97706); }
+        .bar-fill.danger { background: linear-gradient(90deg, #f87171, #dc2626); }
+
+        .card-footer {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px 24px;
+            background: var(--surface);
+            border: 1px dashed var(--border-strong);
+            border-radius: var(--radius);
+            font-size: 13px;
+        }
+        .empty code {
+            background: var(--bg-subtle);
+            padding: 2px 6px;
+            border-radius: 5px;
+            color: var(--primary);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* 弹窗 */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            width: 480px;
+            max-width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px 24px;
+            box-shadow: var(--shadow-lg);
+            animation: pop 0.16s ease-out;
+        }
+        @keyframes pop {
+            from { opacity: 0; transform: scale(0.96) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .modal h2 { font-size: 16px; font-weight: 700; }
+        .close-btn {
+            border: none;
+            background: transparent;
+            font-size: 18px;
+            color: var(--text-muted);
+            padding: 4px 8px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .field { display: flex; flex-direction: column; gap: 6px; }
+        .field.full { grid-column: 1 / -1; }
+        label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+        input, select, textarea {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+        textarea {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12.5px;
+            min-height: 200px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            padding: 11px 18px;
+            border-radius: 10px;
+            background: #0f172a;
+            color: #fff;
+            font-weight: 500;
+            font-size: 13px;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: all 0.2s ease;
+            z-index: 200;
+        }
+        [data-theme="dark"] .toast { background: #f8fafc; color: #0f172a; }
+        .toast.error { background: var(--red); color: #fff; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <img class="brand-logo" src="./logo.png" alt="FlexPool">
+            <div>
+                <div class="brand-title">
+                    FlexPool Console
+                    <span class="pill web">Spring Boot 3</span>
+                </div>
+                <div class="brand-sub">
+                    <span class="live-dot" id="liveDot"></span>
+                    <span id="statusText">正在同步运行态指标...</span>
+                </div>
+            </div>
+        </div>
+        <div class="toolbar">
+            <button class="ghost" id="pauseBtn" onclick="togglePolling()">暂停刷新</button>
+            <button class="ghost" id="themeBtn" onclick="toggleTheme()">深色模式</button>
+            <button onclick="openYamlModal()">YAML 批量热刷</button>
+            <button class="primary" onclick="refreshAll()">立即刷新</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <!-- 全局概览 KPI -->
+    <section class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">托管业务线程池</div>
+            <div class="kpi-val" id="kpiPools">0</div>
+            <div class="kpi-hint" id="kpiWebHint">Web 容器检测中</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">当前活跃线程总数</div>
+            <div class="kpi-val" id="kpiActive">0</div>
+            <div class="kpi-hint" id="kpiMaxHint">总最大线程容量 0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">队列排队任务总数</div>
+            <div class="kpi-val" id="kpiQueued">0</div>
+            <div class="kpi-hint" id="kpiCapHint">队列总容量 0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">累计触发拒绝次数</div>
+            <div class="kpi-val" id="kpiRejected">0</div>
+            <div class="kpi-hint">实时代理统计</div>
+        </div>
+    </section>
+
+    <div class="section-head">
+        <div class="section-title">Web 容器线程池 <span class="count-pill" id="webBadge">0</span></div>
+    </div>
+    <div id="webPoolSection"></div>
+
+    <div class="section-head">
+        <div class="section-title">业务动态线程池 <span class="count-pill" id="bizBadge">0</span></div>
+    </div>
+    <div id="poolsGrid" class="grid"></div>
+</main>
+
+<!-- 单池热调参弹窗 -->
+<div class="modal-backdrop" id="editModal" onclick="if(event.target===this)closeModal('editModal')">
+    <div class="modal">
+        <div class="modal-head">
+            <h2 id="editModalTitle">热更新线程池参数</h2>
+            <button class="close-btn" onclick="closeModal('editModal')">×</button>
+        </div>
+        <div class="form-grid" id="editFormFields"></div>
+        <div class="modal-footer">
+            <button onclick="closeModal('editModal')">取消</button>
+            <button class="primary" onclick="submitEdit()">应用变更</button>
+        </div>
+    </div>
+</div>
+
+<!-- YAML 批量热刷新弹窗 -->
+<div class="modal-backdrop" id="yamlModal" onclick="if(event.target===this)closeModal('yamlModal')">
+    <div class="modal" style="width: 580px;">
+        <div class="modal-head">
+            <h2>YAML 批量热刷新（观察者事件广播）</h2>
+            <button class="close-btn" onclick="closeModal('yamlModal')">×</button>
+        </div>
+        <div class="field full">
+            <label>粘贴 flexpool.* 配置（一次提交可同步热刷业务池与 Tomcat 池）</label>
+            <textarea id="yamlInput" placeholder="flexpool:
+  web:
+    core-pool-size: 20
+    maximum-pool-size: 200
+    keep-alive-time: 60
+  executors:
+    - thread-pool-id: order-pool
+      core-pool-size: 8
+      maximum-pool-size: 16
+      queue-capacity: 512
+      rejected-handler: CallerRunsPolicy"></textarea>
+        </div>
+        <div class="modal-footer">
+            <button onclick="closeModal('yamlModal')">取消</button>
+            <button class="primary" onclick="submitYaml()">发布变更事件</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const API_BASE = '/flexpool/api';
+    let currentEditMode = null;
+    let currentEditId = null;
+    let polling = true;
+    let timerId = null;
+    let poolCache = {};
+    let webCache = null;
+
+    function initTheme() {
+        const saved = localStorage.getItem('flexpool-theme') || 'light';
+        document.documentElement.setAttribute('data-theme', saved);
+        document.getElementById('themeBtn').textContent = saved === 'dark' ? '浅色模式' : '深色模式';
+    }
+
+    function toggleTheme() {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('flexpool-theme', next);
+        document.getElementById('themeBtn').textContent = next === 'dark' ? '浅色模式' : '深色模式';
+    }
+
+    function togglePolling() {
+        polling = !polling;
+        document.getElementById('pauseBtn').textContent = polling ? '暂停刷新' : '恢复刷新';
+        document.getElementById('liveDot').className = polling ? 'live-dot' : 'live-dot paused';
+        if (polling) {
+            refreshAll();
+            startTimer();
+        } else {
+            clearInterval(timerId);
+            document.getElementById('statusText').textContent = '自动刷新已暂停';
+        }
+    }
+
+    function startTimer() {
+        clearInterval(timerId);
+        timerId = setInterval(() => { if (polling) refreshAll(); }, 3000);
+    }
+
+    function pct(part, total) {
+        if (!total || total <= 0) return 0;
+        return Math.min(100, Math.round((part * 100) / total));
+    }
+
+    function barClass(rate) {
+        if (rate >= 80) return 'bar-fill danger';
+        if (rate >= 60) return 'bar-fill warn';
+        return 'bar-fill';
+    }
+
+    function healthPill(activeRate, queueRate, rejectCount) {
+        if (rejectCount > 0 || activeRate >= 80 || queueRate >= 80) {
+            return '<span class="pill danger">高负载告警</span>';
+        }
+        if (activeRate >= 60 || queueRate >= 60) {
+            return '<span class="pill warn">繁忙</span>';
+        }
+        return '<span class="pill healthy">健康</span>';
+    }
+
+    function showToast(msg, isError = false) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'toast show' + (isError ? ' error' : '');
+        setTimeout(() => el.className = 'toast', 2600);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function renderPoolCard(p) {
+        const activeRate = pct(p.activePoolSize, p.maximumPoolSize);
+        const queueRate = pct(p.workQueueSize, p.workQueueCapacity);
+        const rejectCls = p.rejectCount > 0 ? 'metric-value danger' : 'metric-value';
+        const rejectText = p.rejectCount < 0 ? 'N/A' : p.rejectCount;
+        return `
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="pool-title-row">
+                            <span class="pool-name">${p.threadPoolId}</span>
+                            ${healthPill(activeRate, queueRate, p.rejectCount)}
+                        </div>
+                        <div class="meta-tags">
+                            <span class="meta-chip">${p.workQueueName}</span>
+                            <span class="meta-chip">${p.rejectedHandlerName}</span>
+                        </div>
+                    </div>
+                    <button class="sm" onclick="openBizEdit('${p.threadPoolId.replace(/'/g, "\\'")}')">调参</button>
+                </div>
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-label">核心 / 最大</div>
+                        <div class="metric-value">${p.corePoolSize} / ${p.maximumPoolSize}</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">当前 / 峰值</div>
+                        <div class="metric-value">${p.currentPoolSize} / ${p.largestPoolSize}</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">拒绝次数</div>
+                        <div class="${rejectCls}">${rejectText}</div>
+                    </div>
+                </div>
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>线程活跃度 (${p.activePoolSize} / ${p.maximumPoolSize})</span>
+                        <strong>${activeRate}%</strong>
+                    </div>
+                    <div class="bar-track"><div class="${barClass(activeRate)}" style="width:${activeRate}%"></div></div>
+                </div>
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>队列水位 (${p.workQueueSize} / ${p.workQueueCapacity})</span>
+                        <strong>${queueRate}%</strong>
+                    </div>
+                    <div class="bar-track"><div class="${barClass(queueRate)}" style="width:${queueRate}%"></div></div>
+                </div>
+                <div class="card-footer">
+                    <span>已完成任务：${p.completedTaskCount}</span>
+                    <span>队列剩余容量：${p.workQueueRemainingCapacity}</span>
+                </div>
+            </div>`;
+    }
+
+    function renderWebCard(w) {
+        const activeRate = pct(w.activePoolSize, w.maximumPoolSize);
+        const queueRate = pct(w.workQueueSize, w.workQueueCapacity);
+        return `
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="pool-title-row">
+                            <span class="pool-name">${w.containerType} Web ThreadPool</span>
+                            ${healthPill(activeRate, queueRate, 0)}
+                        </div>
+                        <div class="meta-tags">
+                            <span class="meta-chip">${w.workQueueName}</span>
+                            <span class="meta-chip">keepAlive ${w.keepAliveTime}s</span>
+                        </div>
+                    </div>
+                    <button class="sm" onclick="openWebEdit()">调参</button>
+                </div>
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-label">核心 / 最大</div>
+                        <div class="metric-value">${w.corePoolSize} / ${w.maximumPoolSize}</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">当前 / 峰值</div>
+                        <div class="metric-value">${w.currentPoolSize} / ${w.largestPoolSize}</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">已完成请求</div>
+                        <div class="metric-value">${w.completedTaskCount}</div>
+                    </div>
+                </div>
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>线程活跃度 (${w.activePoolSize} / ${w.maximumPoolSize})</span>
+                        <strong>${activeRate}%</strong>
+                    </div>
+                    <div class="bar-track"><div class="${barClass(activeRate)}" style="width:${activeRate}%"></div></div>
+                </div>
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>队列水位 (${w.workQueueSize} / ${w.workQueueCapacity})</span>
+                        <strong>${queueRate}%</strong>
+                    </div>
+                    <div class="bar-track"><div class="${barClass(queueRate)}" style="width:${queueRate}%"></div></div>
+                </div>
+            </div>`;
+    }
+
+    function updateKpis(pools, webPool) {
+        const totalActive = pools.reduce((s, p) => s + p.activePoolSize, 0) + (webPool ? webPool.activePoolSize : 0);
+        const totalMax = pools.reduce((s, p) => s + p.maximumPoolSize, 0) + (webPool ? webPool.maximumPoolSize : 0);
+        const totalQueued = pools.reduce((s, p) => s + p.workQueueSize, 0) + (webPool ? webPool.workQueueSize : 0);
+        const totalCap = pools.reduce((s, p) => s + p.workQueueCapacity, 0) + (webPool ? webPool.workQueueCapacity : 0);
+        const totalReject = pools.reduce((s, p) => s + (p.rejectCount > 0 ? p.rejectCount : 0), 0);
+
+        document.getElementById('kpiPools').textContent = pools.length;
+        document.getElementById('kpiWebHint').textContent = webPool ? `已接入 ${webPool.containerType} 容器池` : '未检测到嵌入式 Web 容器';
+        document.getElementById('kpiActive').textContent = totalActive;
+        document.getElementById('kpiMaxHint').textContent = `总最大线程容量 ${totalMax}`;
+        document.getElementById('kpiQueued').textContent = totalQueued;
+        document.getElementById('kpiCapHint').textContent = `队列总容量 ${totalCap}`;
+        const rejEl = document.getElementById('kpiRejected');
+        rejEl.textContent = totalReject;
+        rejEl.className = totalReject > 0 ? 'kpi-val danger' : 'kpi-val';
+    }
+
+    async function refreshAll() {
+        try {
+            const [poolsRes, webRes] = await Promise.all([
+                fetch(`${API_BASE}/pools`),
+                fetch(`${API_BASE}/web-pool`)
+            ]);
+            const pools = poolsRes.ok ? await poolsRes.json() : [];
+            const webPool = webRes.ok ? await webRes.json() : null;
+
+            poolCache = Object.fromEntries(pools.map(p => [p.threadPoolId, p]));
+            webCache = webPool;
+
+            document.getElementById('bizBadge').textContent = pools.length;
+            document.getElementById('webBadge').textContent = webPool ? '1' : '0';
+
+            const grid = document.getElementById('poolsGrid');
+            grid.innerHTML = pools.length
+                ? pools.map(renderPoolCard).join('')
+                : '<div class="empty">暂无已注册的动态线程池，请在线程池 <code>@Bean</code> 方法上标注 <code>@DynamicThreadPool</code></div>';
+
+            const webSec = document.getElementById('webPoolSection');
+            webSec.innerHTML = webPool
+                ? renderWebCard(webPool)
+                : '<div class="empty">当前环境未检测到嵌入式 Tomcat 线程池</div>';
+
+            updateKpis(pools, webPool);
+            document.getElementById('statusText').textContent =
+                `最近同步 ${new Date().toLocaleTimeString()} · 每 3 秒自动刷新`;
+        } catch (err) {
+            showToast('拉取运行状态失败：' + err.message, true);
+        }
+    }
+
+    function openBizEdit(id) {
+        const p = poolCache[id];
+        if (!p) return;
+        currentEditMode = 'biz';
+        currentEditId = id;
+        document.getElementById('editModalTitle').textContent = `热更新：${id}`;
+        document.getElementById('editFormFields').innerHTML = `
+            <div class="field"><label>核心线程数 (corePoolSize)</label><input id="f_core" type="number" min="0" value="${p.corePoolSize}"></div>
+            <div class="field"><label>最大线程数 (maximumPoolSize)</label><input id="f_max" type="number" min="1" value="${p.maximumPoolSize}"></div>
+            <div class="field"><label>队列容量 (queueCapacity)</label><input id="f_cap" type="number" min="1" value="${p.workQueueCapacity}"></div>
+            <div class="field"><label>拒绝策略 (rejectedHandler)</label>
+                <select id="f_rej">
+                    ${['AbortPolicy', 'CallerRunsPolicy', 'DiscardPolicy', 'DiscardOldestPolicy']
+                        .map(opt => `<option value="${opt}" ${opt === p.rejectedHandlerName ? 'selected' : ''}>${opt}</option>`).join('')}
+                </select>
+            </div>`;
+        openModal('editModal');
+    }
+
+    function openWebEdit() {
+        if (!webCache) return;
+        currentEditMode = 'web';
+        currentEditId = null;
+        document.getElementById('editModalTitle').textContent = `热更新：${webCache.containerType} 线程池`;
+        document.getElementById('editFormFields').innerHTML = `
+            <div class="field"><label>核心线程数 (corePoolSize)</label><input id="f_core" type="number" min="0" value="${webCache.corePoolSize}"></div>
+            <div class="field"><label>最大线程数 (maximumPoolSize)</label><input id="f_max" type="number" min="1" value="${webCache.maximumPoolSize}"></div>
+            <div class="field full"><label>空闲存活时间（秒）</label><input id="f_keep" type="number" min="0" value="${webCache.keepAliveTime}"></div>`;
+        openModal('editModal');
+    }
+
+    function openYamlModal() { openModal('yamlModal'); }
+
+    async function submitEdit() {
+        try {
+            let url, body;
+            if (currentEditMode === 'biz') {
+                url = `${API_BASE}/pools/${encodeURIComponent(currentEditId)}`;
+                body = {
+                    corePoolSize: Number(document.getElementById('f_core').value),
+                    maximumPoolSize: Number(document.getElementById('f_max').value),
+                    queueCapacity: Number(document.getElementById('f_cap').value),
+                    rejectedHandler: document.getElementById('f_rej').value
+                };
+            } else {
+                url = `${API_BASE}/web-pool`;
+                body = {
+                    corePoolSize: Number(document.getElementById('f_core').value),
+                    maximumPoolSize: Number(document.getElementById('f_max').value),
+                    keepAliveTime: Number(document.getElementById('f_keep').value)
+                };
+            }
+            const res = await fetch(url, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                showToast(data.message || '更新失败', true);
+                return;
+            }
+            closeModal('editModal');
+            showToast('热更新已实时生效');
+            refreshAll();
+        } catch (err) {
+            showToast('请求异常：' + err.message, true);
+        }
+    }
+
+    async function submitYaml() {
+        try {
+            const yaml = document.getElementById('yamlInput').value;
+            const res = await fetch(`${API_BASE}/refresh-yaml`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain; charset=UTF-8' },
+                body: yaml
+            });
+            if (!res.ok) {
+                showToast('YAML 刷新失败', true);
+                return;
+            }
+            closeModal('yamlModal');
+            showToast('YAML 变更事件已广播生效');
+            refreshAll();
+        } catch (err) {
+            showToast('请求异常：' + err.message, true);
+        }
+    }
+
+    initTheme();
+    refreshAll();
+    startTimer();
+</script>
+</body>
+</html>
