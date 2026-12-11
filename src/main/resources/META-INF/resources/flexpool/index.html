@@ -143,6 +143,8 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
             transition: all 0.15s ease;
         }
         button:hover {
@@ -246,7 +248,7 @@
         /* 线程池卡片网格 */
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
             gap: 16px;
         }
         @media (max-width: 480px) {
@@ -271,6 +273,9 @@
             align-items: flex-start;
             gap: 12px;
             margin-bottom: 16px;
+        }
+        .card-header > div:first-child {
+            min-width: 0;
         }
         .pool-title-row {
             display: flex;
